@@ -592,7 +592,7 @@
       appId: "YOUR_APP_ID"
     };
 
-    const WHATSAPP_NUMBER = "94700000000"; // Replace with your WhatsApp number (94XXXXXXXXX)
+    const WHATSAPP_NUMBER = "94704883585"; // Target order WhatsApp number (+94704883585)
     const ADMIN_PIN = "Tharu0909";
     const FIRESTORE_COLLECTION = "products";
     const DELIVERY_FEE = 450; // Flat delivery fee Rs. 450
@@ -889,6 +889,57 @@
     document.getElementById("orderQty").addEventListener("input", updateOrderTotals);
     document.getElementById("paymentMethod").addEventListener("change", toggleBankDetails);
 
+    function buildWhatsAppOrderMessage(orderData) {
+      const {
+        itemName,
+        itemCode,
+        category,
+        unitPrice,
+        qty,
+        subtotal,
+        deliveryFee,
+        total,
+        paymentMethod,
+        fullName,
+        contactNo,
+        whatsappNo,
+        address
+      } = orderData;
+
+      const messageLines = [
+        "*MATHORA ONLINE STORE — NEW ORDER*",
+        "----------------------------------------",
+        `*Product Name:* ${itemName}`,
+        `*Item Code:* ${itemCode}`,
+        `*Category:* ${category || "General"}`,
+        `*Unit Price:* ${formatLKR(unitPrice)}`,
+        `*Quantity:* ${qty}`,
+        `*Items Subtotal:* ${formatLKR(subtotal)}`,
+        `*Delivery Fee:* ${formatLKR(deliveryFee)}`,
+        `*TOTAL PRICE:* *${formatLKR(total)}*`,
+        `*Payment Method:* ${paymentMethod}`,
+        "----------------------------------------",
+        "*Customer Details*",
+        `*Full Name:* ${fullName}`,
+        `*Contact No:* ${contactNo}`,
+        `*WhatsApp No:* ${whatsappNo}`,
+        `*Delivery Address:* ${address}`
+      ];
+
+      if (paymentMethod === "Bank Deposit") {
+        messageLines.push(
+          "----------------------------------------",
+          "*Bank Deposit Details*",
+          `*Bank:* ${BANK_DETAILS.bank}`,
+          `*Branch:* ${BANK_DETAILS.branch}`,
+          `*Account No:* ${BANK_DETAILS.accountNo}`,
+          `*Account Name:* ${BANK_DETAILS.accountName}`
+        );
+      }
+
+      return messageLines.join("\n");
+    }
+
     document.getElementById("orderForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!selectedProduct) return;
@@ -897,43 +948,37 @@
       const paymentMethod = document.getElementById("paymentMethod").value;
       const fullName = document.getElementById("customerFullName").value.trim();
       const contactNo = document.getElementById("customerContactNo").value.trim();
-      const whatsappNo = formatPhoneForWhatsApp(document.getElementById("customerWhatsappNo").value.trim());
+      const rawWhatsappInput = document.getElementById("customerWhatsappNo").value.trim();
+      const normalizedWhatsapp = formatPhoneForWhatsApp(rawWhatsappInput || contactNo);
+      const displayWhatsappNo = rawWhatsappInput || contactNo;
       const address = document.getElementById("customerAddress").value.trim();
 
       const subtotal = Number(selectedProduct.price || 0) * qty;
       const total = subtotal + DELIVERY_FEE;
 
-      const lines = [
-        "*MATHORA ONLINE STORE — NEW ORDER*",
-        `Item: ${selectedProduct.name} (${selectedProduct.id})`,
-        `Unit Price: ${formatLKR(selectedProduct.price)}`,
-        `Quantity: ${qty}`,
-        `Subtotal: ${formatLKR(subtotal)}`,
-        `Delivery Fee: ${formatLKR(DELIVERY_FEE)}`,
-        `*Total Price: ${formatLKR(total)}*`,
-        `Payment Method: ${paymentMethod}`,
-        "",
-        "*Customer Details*",
-        `Name: ${fullName}`,
-        `Contact No: ${contactNo}`,
-        `WhatsApp No: ${whatsappNo || contactNo}`,
-        `Address: ${address}`
-      ];
+      const messageText = buildWhatsAppOrderMessage({
+        itemName: selectedProduct.name,
+        itemCode: selectedProduct.id,
+        category: selectedProduct.category,
+        unitPrice: selectedProduct.price,
+        qty,
+        subtotal,
+        deliveryFee: DELIVERY_FEE,
+        total,
+        paymentMethod,
+        fullName,
+        contactNo,
+        whatsappNo: normalizedWhatsapp ? `+${normalizedWhatsapp}` : displayWhatsappNo,
+        address
+      });
 
-      if (paymentMethod === "Bank Deposit") {
-        lines.push(
-          "",
-          "*Bank Deposit Details*",
-          `Bank: ${BANK_DETAILS.bank}`,
-          `Branch: ${BANK_DETAILS.branch}`,
-          `Account No: ${BANK_DETAILS.accountNo}`,
-          `Account Name: ${BANK_DETAILS.accountName}`
-        );
+      const targetStoreWhatsApp = formatPhoneForWhatsApp(WHATSAPP_NUMBER);
+      const waUrl = `https://wa.me/${targetStoreWhatsApp}?text=${encodeURIComponent(messageText)}`;
+
+      const openedWindow = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!openedWindow) {
+        window.location.href = waUrl;
       }
-
-      const cleanStoreWa = String(WHATSAPP_NUMBER || "").replace(/\D/g, "");
-      const waUrl = `https://wa.me/${cleanStoreWa}?text=${encodeURIComponent(lines.join("\n"))}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
     });
 
     // Search syncing
