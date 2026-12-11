@@ -589,12 +589,12 @@
     // 1. STORE & PAYMENT SETTINGS
     // ==========================================
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCtjRtvvzLmoGZ5JeFSW4kOfLlDEeGAx0o",
+      authDomain: "mathora-store.firebaseapp.com",
+      projectId: "mathora-store",
+      storageBucket: "mathora-store.firebasestorage.app",
+      messagingSenderId: "58903487590",
+      appId: "1:58903487590:web:0e5dd7dc9ad6f501aaf9a7"
     };
 
     const WHATSAPP_NUMBER = "94704883585"; // Target order WhatsApp number (+94704883585)
@@ -635,7 +635,7 @@
         adminNotice.textContent =
           tone === "live"
             ? "Live Firestore sync active — changes appear for all visitors."
-            : "Warning: Configure real firebaseConfig keys & Firestore rules so all visitors see added items.";
+            : "Warning: Check Firestore database and rules so all visitors see added items.";
       }
     }
 
@@ -1248,8 +1248,10 @@
           if (!docId.startsWith("sample-") && isFirebaseConfigured) {
             try {
               await deleteDoc(doc(db, FIRESTORE_COLLECTION, docId));
+              setSyncStatus("Synced to all visitors", "live");
             } catch (err) {
               console.error("Failed to delete item from Firestore:", err);
+              setSyncStatus("Firestore delete error — check rules", "warn");
             }
           }
         });
