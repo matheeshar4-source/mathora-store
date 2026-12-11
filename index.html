@@ -237,8 +237,13 @@
         <h2 class="brand-font text-xl sm:text-2xl font-bold text-slate-900">Featured Collection</h2>
         <p class="text-xs sm:text-sm text-slate-600">Select an item to order via WhatsApp • Delivery Rs. 450</p>
       </div>
-      <div id="productCount" class="glass-card text-xs sm:text-sm font-semibold text-slate-800 px-4 py-1.5 rounded-full">
-        Loading...
+      <div class="flex items-center gap-2">
+        <span id="syncStatusBadge" class="glass-card text-[11px] font-semibold text-slate-700 px-3 py-1 rounded-full">
+          Checking live sync...
+        </span>
+        <div id="productCount" class="glass-card text-xs sm:text-sm font-semibold text-slate-800 px-4 py-1.5 rounded-full">
+          Loading...
+        </div>
       </div>
     </div>
 
@@ -422,7 +427,7 @@
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-5">
         <div>
           <h3 id="adminFormTitle" class="brand-font text-xl font-bold text-slate-900">Admin Panel — Add / Edit / Delete Items</h3>
-          <p class="text-xs text-slate-500">Instant cache + Firestore sync</p>
+          <p id="adminSyncNotice" class="text-xs text-slate-500">Syncs with Firestore so all visitors see changes</p>
         </div>
         <button id="closeAdminPanel" type="button" class="text-slate-400 hover:text-slate-700 text-xl">
           <i class="fa-solid fa-xmark"></i>
@@ -504,7 +509,7 @@
             class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
           />
           <p id="uploadStatusText" class="text-xs text-slate-500 mt-1.5">
-            Fast compact thumbnail generated automatically if no photo is uploaded.
+            Photos are auto-compressed for fast loading and Firestore sync.
           </p>
 
           <div class="mt-3 flex items-center gap-4">
@@ -605,6 +610,34 @@
     };
 
     const CACHE_KEY = "mathora_products_cache_v1";
+
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.startsWith("YOUR_") &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.startsWith("YOUR_")
+    );
+
+    function setSyncStatus(text, tone = "neutral") {
+      const badge = document.getElementById("syncStatusBadge");
+      const adminNotice = document.getElementById("adminSyncNotice");
+      if (badge) {
+        badge.textContent = text;
+        badge.className =
+          "text-[11px] font-semibold px-3 py-1 rounded-full border " +
+          (tone === "live"
+            ? "bg-emerald-100/90 text-emerald-900 border-emerald-300"
+            : tone === "warn"
+            ? "bg-amber-100/90 text-amber-900 border-amber-300"
+            : "glass-card text-slate-700 border-white/80");
+      }
+      if (adminNotice) {
+        adminNotice.textContent =
+          tone === "live"
+            ? "Live Firestore sync active — changes appear for all visitors."
+            : "Warning: Configure real firebaseConfig keys & Firestore rules so all visitors see added items.";
+      }
+    }
 
     // Door Entrance Animation Control
     function runDoorEntrance() {
@@ -716,11 +749,41 @@
       }
     }
 
+    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Failed to read image file."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image format."));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+            const height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve(String(reader.result || ""));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const productsCol = collection(db, FIRESTORE_COLLECTION);
 
     let products = loadCachedProducts();
+    let hasReceivedLiveSnapshot = false;
     let selectedProduct = null;
     let editingDocId = null;
     let uploadedPhotoDataOrUrl = "";
@@ -1057,7 +1120,7 @@
       document.getElementById("cancelEditBtn").classList.add("hidden");
       document.getElementById("addProductForm").reset();
       document.getElementById("uploadStatusText").textContent =
-        "Fast compact thumbnail generated automatically if no photo is uploaded.";
+        "Photos are auto-compressed for fast loading and Firestore sync.";
       refreshAdminArtPreview();
     }
 
@@ -1084,21 +1147,23 @@
       });
     });
 
-    document.getElementById("prodPhotoFile").addEventListener("change", (e) => {
+    document.getElementById("prodPhotoFile").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) {
         uploadedPhotoDataOrUrl = "";
         refreshAdminArtPreview();
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedPhotoDataOrUrl = String(reader.result || "");
+      document.getElementById("uploadStatusText").textContent = `Compressing ${file.name}...`;
+      try {
+        uploadedPhotoDataOrUrl = await compressImageFile(file, 800, 0.78);
         document.getElementById("prodPhotoUrl").value = "";
-        document.getElementById("uploadStatusText").textContent = `Selected photo: ${file.name}`;
+        document.getElementById("uploadStatusText").textContent = `Ready photo: ${file.name} (compressed)`;
         refreshAdminArtPreview();
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        console.error(err);
+        document.getElementById("uploadStatusText").textContent = "Could not process image; using auto artwork.";
+      }
     });
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetProductForm);
@@ -1180,7 +1245,7 @@
           renderStore();
           renderAdminItemsList();
 
-          if (!docId.startsWith("sample-")) {
+          if (!docId.startsWith("sample-") && isFirebaseConfigured) {
             try {
               await deleteDoc(doc(db, FIRESTORE_COLLECTION, docId));
             } catch (err) {
@@ -1209,7 +1274,7 @@
       const targetDocId =
         editingDocId && !editingDocId.startsWith("sample-")
           ? editingDocId
-          : id.toLowerCase().replace(/[^a-z0-9-_]/g, "-") || `item-${Date.now()}`;
+          : `${id.toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "item"}-${Date.now().toString().slice(-4)}`;
 
       const itemObj = {
         docId: targetDocId,
@@ -1234,6 +1299,11 @@
       renderAdminItemsList();
       resetProductForm();
 
+      if (!isFirebaseConfigured) {
+        setSyncStatus("Local only (add Firebase keys)", "warn");
+        return;
+      }
+
       try {
         await setDoc(
           doc(db, FIRESTORE_COLLECTION, targetDocId),
@@ -1248,22 +1318,28 @@
           },
           { merge: true }
         );
+        setSyncStatus("Synced to all visitors", "live");
       } catch (err) {
         console.error("Failed to save item to Firestore:", err);
+        setSyncStatus("Firestore save error — check rules", "warn");
       }
     });
 
     // Render cached/initial items immediately (0ms perceived load)
-    renderStore("", false);
+    renderStore();
     renderAdminItemsList();
     refreshAdminArtPreview();
 
-    // Sync live with Firestore in background
-    onSnapshot(
-      productsCol,
-      (snapshot) => {
-        if (!snapshot.empty) {
-          products = snapshot.docs.map((d) => {
+    if (!isFirebaseConfigured) {
+      setSyncStatus("Local preview (Firebase keys needed)", "warn");
+    } else {
+      onSnapshot(
+        productsCol,
+        (snapshot) => {
+          hasReceivedLiveSnapshot = true;
+          setSyncStatus("Live store synced", "live");
+
+          const remoteItems = snapshot.docs.map((d) => {
             const data = d.data();
             const id = data.productId || data.id || d.id;
             const name = data.name || "Store Item";
@@ -1279,15 +1355,27 @@
               isSample: false
             };
           });
+
+          if (remoteItems.length > 0) {
+            products = remoteItems;
+          } else if (!products.some((p) => !p.isSample)) {
+            products = [...SAMPLE_ITEMS];
+          } else {
+            products = [];
+          }
+
           saveCachedProducts(products);
           renderStore();
           renderAdminItemsList();
+        },
+        (err) => {
+          console.error("Firestore snapshot listener error:", err);
+          if (!hasReceivedLiveSnapshot) {
+            setSyncStatus("Offline / rules check needed", "warn");
+          }
         }
-      },
-      (err) => {
-        console.error("Firestore snapshot listener error:", err);
-      }
-    );
+      );
+    }
   </script>
 </body>
 </html>
