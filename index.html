@@ -3,273 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mathora Online Store — Curated Finds &amp; Islandwide Delivery</title>
+  <title>MATHORA — Shop Smart • Live Better</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
+    :root {
+      --gold: #eab308;
+      --gold-soft: #fde68a;
+    }
     body {
       font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top right, #ecfdf5 0%, #f8fafc 45%, #f1f5f9 100%);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(234, 179, 8, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.12), transparent 38%),
+        linear-gradient(180deg, #090d16 0%, #0f172a 42%, #f8fafc 42.1%, #f1f5f9 100%);
       overflow-x: hidden;
     }
     .brand-font {
       font-family: 'Poppins', sans-serif;
     }
-    .display-serif {
-      font-family: 'Playfair Display', serif;
+    .royal-font {
+      font-family: 'Cinzel', serif;
     }
     .fade-in {
-      animation: fadeIn 0.22s ease-out;
+      animation: fadeIn 0.2s ease-out;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Center-to-Boom Entrance Animation */
-    .boom-wave {
+    /* Glassmorphism Card Style */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(250, 204, 21, 0.24);
+    }
+
+    /* Door Opening Preloader / Entrance */
+    #doorOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      pointer-events: auto;
+      transition: opacity 0.35s ease;
+    }
+    #doorOverlay.door-finished {
+      pointer-events: none;
+      opacity: 0;
+    }
+    .door-panel {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(165deg, #111827 0%, #090d16 65%, #1c1917 100%);
+      position: relative;
+      transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1);
+      will-change: transform;
+      display: flex;
+      align-items: center;
+    }
+    .door-left {
+      border-right: 2px solid rgba(234, 179, 8, 0.55);
+      justify-content: flex-end;
+    }
+    .door-right {
+      border-left: 2px solid rgba(234, 179, 8, 0.55);
+      justify-content: flex-start;
+    }
+    #doorOverlay.is-open .door-left {
+      transform: translateX(-100%);
+    }
+    #doorOverlay.is-open .door-right {
+      transform: translateX(100%);
+    }
+    .door-crest {
       position: fixed;
       top: 50%;
       left: 50%;
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.35) 0%, rgba(16, 185, 129, 0) 70%);
+      z-index: 65;
       transform: translate(-50%, -50%) scale(1);
+      transition: transform 0.65s ease, opacity 0.55s ease;
       pointer-events: none;
-      z-index: 40;
-      animation: boomShockwave 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes boomShockwave {
-      0% {
-        opacity: 0.95;
-        transform: translate(-50%, -50%) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(42);
-      }
-    }
-
-    .boom-item {
+    #doorOverlay.is-open .door-crest {
+      transform: translate(-50%, -50%) scale(0.72);
       opacity: 0;
-      transform: translate(var(--from-x, 0px), var(--from-y, 40px)) scale(0.28) rotate(-4deg);
-      animation: centerBoomIn 0.68s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
-      animation-delay: var(--boom-delay, 0ms);
-    }
-    @keyframes centerBoomIn {
-      0% {
-        opacity: 0;
-        transform: translate(var(--from-x, 0px), var(--from-y, 40px)) scale(0.28) rotate(-4deg);
-      }
-      65% {
-        opacity: 1;
-        transform: translate(0px, 0px) scale(1.06) rotate(0.6deg);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(0px, 0px) scale(1) rotate(0deg);
-      }
-    }
-
-    /* Rotating Spotlight Ring */
-    .orbit-stage {
-      position: relative;
-      width: 290px;
-      height: 290px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    @media (min-width: 640px) {
-      .orbit-stage {
-        width: 340px;
-        height: 340px;
-      }
-    }
-    .orbit-ring {
-      position: absolute;
-      inset: 14px;
-      border-radius: 9999px;
-      border: 1.5px dashed rgba(16, 185, 129, 0.35);
-      animation: spinSlow 24s linear infinite;
-    }
-    .orbit-stage:hover .orbit-ring,
-    .orbit-stage:hover .orbit-spinner {
-      animation-play-state: paused;
-    }
-    .orbit-spinner {
-      position: absolute;
-      inset: 0;
-      animation: spinSlow 24s linear infinite;
-    }
-    .orbit-node {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform-origin: center;
-    }
-    .orbit-node-inner {
-      animation: counterSpin 24s linear infinite;
-    }
-    .orbit-stage:hover .orbit-node-inner {
-      animation-play-state: paused;
-    }
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes counterSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(-360deg); }
     }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
+  <!-- Door Entrance Overlay -->
+  <div id="doorOverlay" aria-hidden="true">
+    <div class="door-panel door-left">
+      <div class="h-[76%] w-[84%] mr-3 border border-amber-400/20 rounded-l-3xl"></div>
+    </div>
+    <div class="door-panel door-right">
+      <div class="h-[76%] w-[84%] ml-3 border border-amber-400/20 rounded-r-3xl"></div>
+    </div>
+    <div class="door-crest flex flex-col items-center">
+      <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600 shadow-2xl">
+        <img
+          src="logo.jpg"
+          alt="Mathora Logo"
+          onerror="this.src=generateFallbackLogoSvg()"
+          class="w-full h-full rounded-full object-cover bg-black"
+        />
+      </div>
+      <span class="royal-font text-amber-300 tracking-[0.25em] text-xs font-bold mt-3">MATHORA</span>
+    </div>
+  </div>
+
   <!-- Top Navbar -->
-  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#" class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-extrabold text-lg brand-font shadow-sm">
-          M
-        </div>
-        <div>
-          <span class="brand-font font-bold text-lg sm:text-xl leading-tight text-slate-900 block">Mathora Online Store</span>
-          <span class="text-[11px] text-emerald-700 font-medium block">Curated Daily Essentials</span>
+  <header class="glass-dark sticky top-0 z-30 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-3 min-w-0">
+        <img
+          src="logo.jpg"
+          alt="Mathora"
+          onerror="this.src=generateFallbackLogoSvg()"
+          class="w-10 h-10 rounded-full object-cover border border-amber-400/70 bg-black shrink-0"
+        />
+        <div class="truncate">
+          <span class="royal-font font-bold text-base sm:text-lg tracking-wider text-amber-300 block truncate">MATHORA</span>
+          <span class="text-[10px] text-slate-300 tracking-wide block truncate">SHOP SMART • LIVE BETTER</span>
         </div>
       </a>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="relative hidden md:block w-64">
+      <div class="flex items-center gap-2">
+        <div class="relative hidden md:block w-56">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input
             id="searchInput"
             type="text"
-            placeholder="Search name or Product ID..."
-            class="w-full pl-9 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="Search name or ID..."
+            class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-900/80 text-white placeholder-slate-400 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
           />
         </div>
         <button
-          id="replayBoomBtn"
+          id="replayDoorBtn"
           type="button"
-          title="Replay entrance boom"
-          class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5"
+          title="Replay door entrance"
+          class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-amber-400/15 text-amber-300 border border-amber-400/35 hover:bg-amber-400/25 transition"
         >
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span class="hidden sm:inline">Boom</span>
+          <i class="fa-solid fa-door-open mr-1"></i>
+          <span class="hidden sm:inline">Door</span>
         </button>
         <button
           id="openAdminBtn"
           type="button"
-          class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-2 shadow-sm"
+          class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 hover:from-amber-300 hover:to-yellow-400 transition flex items-center gap-1.5 shadow-sm"
         >
           <i class="fa-solid fa-user-shield"></i>
-          <span>Admin Panel</span>
+          <span>Admin</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Intro + Rotating Items Showcase -->
-  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-6">
-    <div class="bg-white/90 border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden">
-      <div class="lg:col-span-6 space-y-4">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Islandwide Delivery • Instant WhatsApp Orders
-        </span>
-        <h1 class="display-serif text-3xl sm:text-5xl font-bold text-slate-900 leading-tight">
-          Handpicked quality items delivered right to your door.
+  <!-- Hero Section -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-6 text-white">
+    <div class="glass-dark rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="inline-flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-semibold">
+            <i class="fa-solid fa-truck-fast mr-1"></i> Delivery Fee: Rs. 450 Flat
+          </span>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold">
+            <i class="fa-solid fa-building-columns mr-1"></i> Bank Deposit &amp; COD
+          </span>
+        </div>
+
+        <h1 class="royal-font text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
+          Shop Smart. <span class="text-amber-300">Live Better.</span>
         </h1>
-        <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl">
-          Welcome to <strong class="text-slate-900">Mathora Online Store</strong>. Every item comes with a unique Product ID and custom artwork—pick your favorites and send your order directly on WhatsApp.
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+          Welcome to <strong class="text-amber-200">Mathora Online Store</strong>. Browse glass-styled featured items, pick your preferred payment option (Bank Deposit or Cash on Delivery), and send your order directly on WhatsApp.
         </p>
+
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <a
             href="#productsSection"
-            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold text-sm hover:from-amber-300 hover:to-yellow-400 transition shadow-md"
           >
-            Explore Collection
+            Browse Items
           </a>
-          <span class="text-xs font-medium text-slate-500">
-            Hover over the rotating ring to pause spotlight
+          <span class="text-xs text-slate-400">
+            Flat Rs. 450 delivery applies per order
           </span>
         </div>
       </div>
 
-      <!-- Rotating Items Showcase -->
-      <div class="lg:col-span-6 flex flex-col items-center justify-center">
-        <div id="orbitStage" class="orbit-stage">
-          <div class="orbit-ring"></div>
-
-          <!-- Center Featured Card -->
-          <div id="centerSpotlight" class="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white border border-slate-200 shadow-lg p-2.5 flex flex-col items-center justify-between text-center transition">
-            <img
-              id="spotlightImg"
-              src=""
-              alt=""
-              class="w-full h-24 sm:h-28 rounded-2xl object-cover bg-slate-100"
-            />
-            <div class="w-full px-1">
-              <p id="spotlightTitle" class="text-xs font-bold text-slate-900 truncate"></p>
-              <p id="spotlightPrice" class="text-[11px] font-semibold text-emerald-700"></p>
-            </div>
-          </div>
-
-          <!-- Orbiting Item Nodes -->
-          <div id="orbitSpinner" class="orbit-spinner"></div>
+      <!-- Brand Crest Card -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-xs rounded-3xl bg-gradient-to-b from-slate-900/95 to-black/95 border border-amber-400/35 p-5 text-center shadow-2xl">
+          <img
+            src="logo.jpg"
+            alt="Mathora Official Logo"
+            onerror="this.src=generateFallbackLogoSvg()"
+            class="w-36 h-36 mx-auto rounded-2xl object-cover border border-amber-400/40 shadow-lg"
+          />
+          <p class="royal-font text-amber-300 font-bold tracking-widest text-sm mt-3">MATHORA</p>
+          <p class="text-[11px] text-slate-400 mt-1">Commercial Bank Deposit • COD • WhatsApp Checkout</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Main Catalog -->
-  <main id="productsSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-12">
+  <main id="productsSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-14">
     <div class="md:hidden mb-4 relative">
       <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
       <input
         id="searchInputMobile"
         type="text"
         placeholder="Search name or Product ID..."
-        class="w-full pl-9 pr-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        class="w-full pl-9 pr-3.5 py-2 text-sm bg-white/95 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
       />
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
       <div>
-        <h2 class="brand-font text-xl sm:text-2xl font-bold text-slate-900">All Products</h2>
-        <p class="text-xs sm:text-sm text-slate-500">Click Order Now to send your Product ID, quantity, total &amp; delivery details on WhatsApp</p>
+        <h2 class="brand-font text-xl sm:text-2xl font-bold text-slate-900">Featured Collection</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Select an item to order via WhatsApp • Delivery Rs. 450</p>
       </div>
-      <div id="productCount" class="text-xs sm:text-sm font-semibold text-slate-700 bg-white px-4 py-1.5 rounded-full border border-slate-200 shadow-2xs">
-        Loading items...
+      <div id="productCount" class="glass-card text-xs sm:text-sm font-semibold text-slate-800 px-4 py-1.5 rounded-full">
+        Loading...
       </div>
     </div>
 
-    <!-- Products Grid -->
+    <!-- Glass Items Grid -->
     <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
   </main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
-    Mathora Online Store &copy; 2026 • Seamless WhatsApp Ordering
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-5 text-center text-xs">
+    MATHORA ONLINE STORE &copy; 2026 • Delivery Rs. 450 • Bank Deposit &amp; COD
   </footer>
 
   <!-- ORDER MODAL -->
-  <div id="orderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+  <div id="orderModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
         <div>
-          <h3 class="brand-font text-lg font-bold text-slate-900">Place WhatsApp Order</h3>
-          <p id="orderProductCodeBadge" class="text-xs font-semibold text-emerald-700 mt-0.5"></p>
+          <h3 class="brand-font text-lg font-bold text-slate-900">Order via WhatsApp</h3>
+          <p id="orderProductCodeBadge" class="text-xs font-semibold text-amber-700 mt-0.5"></p>
         </div>
         <button id="closeOrderModal" type="button" class="text-slate-400 hover:text-slate-700 text-xl">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
+      <!-- Selected Item Info -->
       <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4">
         <img id="orderItemImg" src="" alt="" class="w-16 h-16 rounded-xl object-cover bg-slate-200 shrink-0" />
         <div class="min-w-0 flex-1">
@@ -280,16 +275,42 @@
       </div>
 
       <form id="orderForm" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity *</label>
-          <input
-            id="orderQty"
-            type="number"
-            min="1"
-            value="1"
-            required
-            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity *</label>
+            <input
+              id="orderQty"
+              type="number"
+              min="1"
+              value="1"
+              required
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Method *</label>
+            <select
+              id="paymentMethod"
+              required
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="Bank Deposit">Bank Deposit</option>
+              <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bank Deposit Details Box -->
+        <div id="bankDetailsBox" class="bg-amber-50/90 border border-amber-300 rounded-xl p-3.5 text-xs text-slate-800 space-y-1">
+          <p class="font-bold text-amber-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-building-columns text-amber-700"></i>
+            <span>Bank Deposit Details</span>
+          </p>
+          <p><strong>Bank:</strong> Commercial Bank</p>
+          <p><strong>Branch:</strong> Kolonnawa</p>
+          <p><strong>Account No:</strong> 1001008491</p>
+          <p><strong>Account Name:</strong> A2Z DROP-SHIPPING (PVT) LTD</p>
         </div>
 
         <div>
@@ -337,9 +358,20 @@
           ></textarea>
         </div>
 
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
-          <span class="text-sm font-semibold text-emerald-950">Total Price</span>
-          <span id="orderTotalPrice" class="text-base font-bold text-emerald-700">Rs. 0</span>
+        <!-- Price Breakdown (Item Total + Rs. 450 Delivery) -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1 text-sm">
+          <div class="flex items-center justify-between text-slate-700 text-xs">
+            <span>Items Subtotal</span>
+            <span id="orderSubtotalText" class="font-semibold">Rs. 0</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-700 text-xs">
+            <span>Delivery Fee</span>
+            <span class="font-semibold">Rs. 450</span>
+          </div>
+          <div class="pt-1.5 border-t border-emerald-200 flex items-center justify-between">
+            <span class="font-bold text-emerald-950">Total Price</span>
+            <span id="orderTotalPrice" class="text-base font-extrabold text-emerald-700">Rs. 450</span>
+          </div>
         </div>
 
         <button
@@ -354,7 +386,7 @@
   </div>
 
   <!-- ADMIN LOGIN MODAL -->
-  <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+  <div id="adminLoginModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in">
       <div class="flex items-center justify-between mb-4">
         <h3 class="brand-font text-lg font-bold text-slate-900">Admin Login</h3>
@@ -385,12 +417,12 @@
   </div>
 
   <!-- ADMIN PANEL MODAL -->
-  <div id="adminPanelModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+  <div id="adminPanelModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-5">
         <div>
           <h3 id="adminFormTitle" class="brand-font text-xl font-bold text-slate-900">Admin Panel — Add / Edit / Delete Items</h3>
-          <p class="text-xs text-slate-500">Auto-generates custom artwork when no photo is uploaded</p>
+          <p class="text-xs text-slate-500">Instant cache + Firestore sync</p>
         </div>
         <button id="closeAdminPanel" type="button" class="text-slate-400 hover:text-slate-700 text-xl">
           <i class="fa-solid fa-xmark"></i>
@@ -424,7 +456,7 @@
             id="prodName"
             type="text"
             required
-            placeholder="e.g. Minimalist Sling Bag"
+            placeholder="e.g. California Body Shaper"
             class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
@@ -436,7 +468,7 @@
             type="number"
             min="1"
             required
-            placeholder="e.g. 3850"
+            placeholder="e.g. 3500"
             class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
@@ -446,16 +478,16 @@
           <input
             id="prodCategory"
             type="text"
-            placeholder="e.g. Fashion / Lifestyle"
+            placeholder="e.g. Fashion"
             class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
 
-        <!-- Photo Upload + Auto Artwork Preview -->
+        <!-- Photo Upload / Auto Artwork -->
         <div class="sm:col-span-2 bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label class="block text-xs font-semibold text-slate-700">
-              Upload Photo (Optional — Auto-Art Generates Automatically)
+              Item Photo (Optional — Auto-Art Generates Automatically)
             </label>
             <button
               id="regenArtBtn"
@@ -472,7 +504,7 @@
             class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
           />
           <p id="uploadStatusText" class="text-xs text-slate-500 mt-1.5">
-            No photo needed—generated item graphic is ready automatically.
+            Fast compact thumbnail generated automatically if no photo is uploaded.
           </p>
 
           <div class="mt-3 flex items-center gap-4">
@@ -483,7 +515,7 @@
               class="w-24 h-20 rounded-xl object-cover border border-slate-200 bg-white"
             />
             <div class="flex-1">
-              <label class="block text-xs font-medium text-slate-600 mb-1">Or paste direct Image URL (optional)</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Or paste Image URL (optional)</label>
               <input
                 id="prodPhotoUrl"
                 type="url"
@@ -517,7 +549,7 @@
             type="submit"
             class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition"
           >
-            Save Item to Firestore
+            Save Item
           </button>
         </div>
       </form>
@@ -528,6 +560,13 @@
       </div>
     </div>
   </div>
+
+  <script>
+    function generateFallbackLogoSvg() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="120" fill="#090d16"/><circle cx="120" cy="120" r="110" fill="none" stroke="#eab308" stroke-width="4"/><text x="120" y="135" fill="#facc15" font-family="Cinzel, Georgia, serif" font-size="72" font-weight="800" text-anchor="middle">M</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -542,7 +581,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // ==========================================
-    // 1. FIREBASE & STORE CONFIGURATION
+    // 1. STORE & PAYMENT SETTINGS
     // ==========================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
@@ -556,59 +595,60 @@
     const WHATSAPP_NUMBER = "94700000000"; // Replace with your WhatsApp number (94XXXXXXXXX)
     const ADMIN_PIN = "Tharu0909";
     const FIRESTORE_COLLECTION = "products";
+    const DELIVERY_FEE = 450; // Flat delivery fee Rs. 450
+
+    const BANK_DETAILS = {
+      bank: "Commercial Bank",
+      accountNo: "1001008491",
+      branch: "Kolonnawa",
+      accountName: "A2Z DROP-SHIPPING (PVT) LTD"
+    };
+
+    const CACHE_KEY = "mathora_products_cache_v1";
+
+    // Door Entrance Animation Control
+    function runDoorEntrance() {
+      const overlay = document.getElementById("doorOverlay");
+      overlay.classList.remove("door-finished", "is-open");
+      void overlay.offsetWidth;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          overlay.classList.add("is-open");
+          setTimeout(() => {
+            overlay.classList.add("door-finished");
+          }, 950);
+        }, 280);
+      });
+    }
+
+    document.getElementById("replayDoorBtn").addEventListener("click", runDoorEntrance);
+    window.addEventListener("DOMContentLoaded", runDoorEntrance);
 
     const PALETTES = [
       ["#064e3b", "#0d9488", "#a7f3d0"],
       ["#0f172a", "#059669", "#d1fae5"],
-      ["#1e293b", "#0284c7", "#bae6fd"],
-      ["#312e81", "#7c3aed", "#ddd6fe"],
+      ["#1e293b", "#b45309", "#fde68a"],
+      ["#312e81", "#6d28d9", "#ddd6fe"],
       ["#78350f", "#d97706", "#fef3c7"],
-      ["#831843", "#db2777", "#fce7f3"]
+      ["#111827", "#eab308", "#fef08a"]
     ];
 
-    // Built-in SVG artwork generator (zero external image dependency)
     function generateItemArtwork(name = "Mathora Item", id = "MTH-000", category = "Store Pick", seedOffset = 0) {
-      const safeName = String(name || "Mathora Item").slice(0, 22);
-      const safeId = String(id || "ITEM").slice(0, 14);
-      const safeCat = String(category || "Featured").slice(0, 16);
+      const safeName = String(name || "Mathora Item").slice(0, 20);
+      const safeId = String(id || "ITEM").slice(0, 12);
+      const safeCat = String(category || "Featured").slice(0, 15);
 
       let hash = seedOffset * 31;
-      const textKey = `${safeName}-${safeId}-${safeCat}`;
-      for (let i = 0; i < textKey.length; i++) {
-        hash = (hash * 31 + textKey.charCodeAt(i)) >>> 0;
+      const key = `${safeName}-${safeId}-${safeCat}`;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
       }
 
       const [c1, c2, accent] = PALETTES[hash % PALETTES.length];
-      const cx1 = 80 + (hash % 240);
-      const cy1 = 50 + ((hash >> 3) % 130);
-      const r1 = 55 + ((hash >> 5) % 45);
-      const cx2 = 240 + ((hash >> 7) % 120);
-      const cy2 = 120 + ((hash >> 9) % 90);
-
       const xmlEscape = (s) =>
         s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
-          <defs>
-            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${c1}" />
-              <stop offset="100%" stop-color="${c2}" />
-            </linearGradient>
-          </defs>
-          <rect width="480" height="320" rx="24" fill="url(#bg)" />
-          <circle cx="${cx1}" cy="${cy1}" r="${r1}" fill="${accent}" fill-opacity="0.14" />
-          <circle cx="${cx2}" cy="${cy2}" r="74" fill="#ffffff" fill-opacity="0.09" />
-          <rect x="28" y="26" rx="10" ry="10" width="142" height="30" fill="#000000" fill-opacity="0.28" />
-          <text x="99" y="46" fill="${accent}" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">${xmlEscape(safeId)}</text>
-          <rect x="310" y="26" rx="10" ry="10" width="142" height="30" fill="#ffffff" fill-opacity="0.16" />
-          <text x="381" y="46" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">${xmlEscape(safeCat.toUpperCase())}</text>
-          <rect x="186" y="88" width="108" height="108" rx="28" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" />
-          <text x="240" y="157" fill="#ffffff" font-family="Poppins, Inter, Arial, sans-serif" font-size="44" font-weight="800" text-anchor="middle">${xmlEscape(safeName.charAt(0).toUpperCase() || "M")}</text>
-          <text x="240" y="236" fill="#ffffff" font-family="Poppins, Inter, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">${xmlEscape(safeName)}</text>
-          <text x="240" y="266" fill="${accent}" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">MATHORA ONLINE STORE</text>
-        </svg>
-      `.trim();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="420" height="280" rx="20" fill="url(#g)"/><circle cx="340" cy="56" r="56" fill="${accent}" fill-opacity="0.14"/><rect x="22" y="20" rx="8" width="118" height="26" fill="#000000" fill-opacity="0.3"/><text x="81" y="38" fill="${accent}" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle">${xmlEscape(safeId)}</text><rect x="276" y="20" rx="8" width="122" height="26" fill="#ffffff" fill-opacity="0.16"/><text x="337" y="38" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600" text-anchor="middle">${xmlEscape(safeCat.toUpperCase())}</text><text x="210" y="138" fill="#ffffff" font-family="Poppins,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle">${xmlEscape(safeName)}</text><text x="210" y="170" fill="${accent}" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle">MATHORA ONLINE STORE</text></svg>`;
 
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
@@ -617,56 +657,73 @@
       {
         docId: "sample-mth-101",
         id: "MTH-101",
-        name: "Classic Matte Watch",
-        price: 6850,
-        category: "Accessories",
-        description: "Sleek everyday timepiece with soft strap and crisp dial.",
-        image: generateItemArtwork("Classic Matte Watch", "MTH-101", "Accessories", 1),
+        name: "California Body Shaper",
+        price: 3850,
+        category: "Fashion",
+        description: "Comfortable sculpting shapewear designed for a smooth silhouette.",
+        image: generateItemArtwork("California Body Shaper", "MTH-101", "Fashion", 1),
         isSample: true
       },
       {
         docId: "sample-mth-102",
         id: "MTH-102",
-        name: "Mini Desk Breeze Fan",
-        price: 3250,
-        category: "Home & Desk",
-        description: "Compact rechargeable fan for study desks and warm days.",
-        image: generateItemArtwork("Mini Desk Breeze Fan", "MTH-102", "Home & Desk", 2),
+        name: "Classic Matte Watch",
+        price: 6850,
+        category: "Accessories",
+        description: "Everyday watch with clean dial and durable strap.",
+        image: generateItemArtwork("Classic Matte Watch", "MTH-102", "Accessories", 2),
         isSample: true
       },
       {
         docId: "sample-mth-103",
         id: "MTH-103",
-        name: "Urban Crossbody Bag",
-        price: 2950,
-        category: "Fashion",
-        description: "Lightweight daily pouch for phone, wallet, and essentials.",
-        image: generateItemArtwork("Urban Crossbody Bag", "MTH-103", "Fashion", 3),
+        name: "Mini Desk Breeze Fan",
+        price: 3250,
+        category: "Home & Desk",
+        description: "Compact rechargeable fan for desk and home use.",
+        image: generateItemArtwork("Mini Desk Breeze Fan", "MTH-103", "Home & Desk", 3),
         isSample: true
       },
       {
         docId: "sample-mth-104",
         id: "MTH-104",
-        name: "Warm Glow Desk Lamp",
-        price: 4400,
+        name: "Urban Crossbody Bag",
+        price: 2950,
         category: "Lifestyle",
-        description: "Cozy ambient lamp designed for evening reading and rooms.",
-        image: generateItemArtwork("Warm Glow Desk Lamp", "MTH-104", "Lifestyle", 4),
+        description: "Lightweight daily bag for essentials on the go.",
+        image: generateItemArtwork("Urban Crossbody Bag", "MTH-104", "Lifestyle", 4),
         isSample: true
       }
     ];
+
+    function loadCachedProducts() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return [...SAMPLE_ITEMS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...SAMPLE_ITEMS];
+      } catch {
+        return [...SAMPLE_ITEMS];
+      }
+    }
+
+    function saveCachedProducts(list) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const productsCol = collection(db, FIRESTORE_COLLECTION);
 
-    let products = [...SAMPLE_ITEMS];
+    let products = loadCachedProducts();
     let selectedProduct = null;
     let editingDocId = null;
     let uploadedPhotoDataOrUrl = "";
     let artSeedOffset = 0;
-    let spotlightIndex = 0;
-    let hasPlayedInitialBoom = false;
 
     function resolveItemImage(item) {
       if (item.image && item.image.trim()) return item.image.trim();
@@ -693,42 +750,11 @@
       return digits;
     }
 
-    // Center-to-boom animation trigger
-    function triggerCenterBoom(force = false) {
-      if (hasPlayedInitialBoom && !force) return;
-      hasPlayedInitialBoom = true;
+    // Render cached/initial items immediately (0ms perceived load)
+    renderStore("", false);
+    renderAdminItemsList();
 
-      const wave = document.createElement("div");
-      wave.className = "boom-wave";
-      document.body.appendChild(wave);
-      setTimeout(() => wave.remove(), 800);
-
-      const cards = Array.from(document.querySelectorAll("#productsGrid .boom-target"));
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
-
-      cards.forEach((card, idx) => {
-        const rect = card.getBoundingClientRect();
-        const cardCenterX = rect.left + rect.width / 2;
-        const cardCenterY = rect.top + rect.height / 2;
-
-        const dx = Math.max(-280, Math.min(280, centerX - cardCenterX));
-        const dy = Math.max(-260, Math.min(260, centerY - cardCenterY));
-
-        card.classList.remove("boom-item");
-        void card.offsetWidth;
-        card.style.setProperty("--from-x", `${Math.round(dx)}px`);
-        card.style.setProperty("--from-y", `${Math.round(dy)}px`);
-        card.style.setProperty("--boom-delay", `${Math.min(idx * 55, 380)}ms`);
-        card.classList.add("boom-item");
-      });
-    }
-
-    document.getElementById("replayBoomBtn").addEventListener("click", () => {
-      triggerCenterBoom(true);
-    });
-
-    // Real-time Firestore listener (falls back to SAMPLE_ITEMS if empty)
+    // Sync live with Firestore in background
     onSnapshot(productsCol, (snapshot) => {
       if (!snapshot.empty) {
         products = snapshot.docs.map((d) => {
@@ -747,74 +773,19 @@
             isSample: false
           };
         });
+        saveCachedProducts(products);
       } else {
         products = [...SAMPLE_ITEMS];
       }
 
-      renderOrbitShowcase();
       renderStore(getCurrentSearch(), false);
       renderAdminItemsList();
-      triggerCenterBoom(false);
     }, () => {
-      products = [...SAMPLE_ITEMS];
-      renderOrbitShowcase();
       renderStore(getCurrentSearch(), false);
       renderAdminItemsList();
-      triggerCenterBoom(false);
     });
 
-    function renderOrbitShowcase() {
-      const spinner = document.getElementById("orbitSpinner");
-      const items = products.slice(0, 4);
-      if (!items.length) return;
-
-      const radius = window.innerWidth >= 640 ? 142 : 118;
-      spinner.innerHTML = items.map((item, idx) => {
-        const angle = idx * (360 / items.length);
-        const imgSrc = resolveItemImage(item);
-        return `
-          <div class="orbit-node" style="transform: translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px);">
-            <div class="orbit-node-inner" style="transform: rotate(-${angle}deg);">
-              <button
-                type="button"
-                data-spot-idx="${idx}"
-                title="${escapeHtml(item.name)}"
-                class="spot-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-white hover:scale-110 transition"
-              >
-                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      spinner.querySelectorAll(".spot-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          spotlightIndex = Number(btn.getAttribute("data-spot-idx")) || 0;
-          updateCenterSpotlight(items);
-        });
-      });
-
-      updateCenterSpotlight(items);
-    }
-
-    function updateCenterSpotlight(items) {
-      const active = items[spotlightIndex % items.length] || items[0];
-      if (!active) return;
-      document.getElementById("spotlightImg").src = resolveItemImage(active);
-      document.getElementById("spotlightTitle").textContent = active.name;
-      document.getElementById("spotlightPrice").textContent = formatLKR(active.price);
-    }
-
-    setInterval(() => {
-      const items = products.slice(0, 4);
-      if (items.length > 1) {
-        spotlightIndex = (spotlightIndex + 1) % items.length;
-        updateCenterSpotlight(items);
-      }
-    }, 3200);
-
-    function renderStore(filterText = "", animateBoom = false) {
+    function renderStore(filterText = "") {
       const grid = document.getElementById("productsGrid");
       const countEl = document.getElementById("productCount");
       const q = filterText.trim().toLowerCase();
@@ -830,7 +801,7 @@
 
       if (!filtered.length) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">
+          <div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-600">
             No matching products found.
           </div>
         `;
@@ -840,31 +811,35 @@
       grid.innerHTML = filtered.map((item) => {
         const imgSrc = resolveItemImage(item);
         return `
-          <article class="boom-target bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition duration-200 flex flex-col">
-            <div class="relative h-48 bg-slate-100 overflow-hidden">
+          <article class="glass-card rounded-2xl overflow-hidden hover:-translate-y-1 transition duration-200 flex flex-col">
+            <div class="relative h-48 bg-slate-900/5 overflow-hidden">
               <img
                 src="${escapeHtml(imgSrc)}"
                 alt="${escapeHtml(item.name)}"
+                loading="lazy"
                 class="w-full h-full object-cover"
               />
-              <span class="absolute top-2.5 left-2.5 bg-slate-900/85 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">
+              <span class="absolute top-2.5 left-2.5 bg-slate-950/85 text-amber-300 border border-amber-400/30 text-[11px] font-semibold px-2.5 py-1 rounded-lg">
                 ID: ${escapeHtml(item.id)}
               </span>
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between">
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
                   ${escapeHtml(item.category || "General")}
                 </p>
                 <h3 class="font-bold text-slate-900 text-base mb-1">${escapeHtml(item.name)}</h3>
-                <p class="text-xs text-slate-500 line-clamp-2 mb-3">${escapeHtml(item.description || "")}</p>
+                <p class="text-xs text-slate-600 line-clamp-2 mb-3">${escapeHtml(item.description || "")}</p>
               </div>
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-900 text-base">${formatLKR(item.price)}</span>
+              <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-extrabold text-slate-900 text-base block">${formatLKR(item.price)}</span>
+                  <span class="text-[10px] text-slate-500">+ Rs. 450 delivery</span>
+                </div>
                 <button
                   type="button"
                   data-order-doc="${escapeHtml(item.docId)}"
-                  class="order-now-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                  class="order-now-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-xs"
                 >
                   Order Now
                 </button>
@@ -877,13 +852,22 @@
       grid.querySelectorAll(".order-now-btn").forEach((btn) => {
         btn.addEventListener("click", () => openOrderModal(btn.getAttribute("data-order-doc")));
       });
-
-      if (animateBoom) {
-        triggerCenterBoom(true);
-      }
     }
 
     // Order Modal Logic
+    const paymentSelect = document.getElementById("paymentMethod");
+    const bankBox = document.getElementById("bankDetailsBox");
+
+    function toggleBankBox() {
+      if (paymentSelect.value === "Bank Deposit") {
+        bankBox.classList.remove("hidden");
+      } else {
+        bankBox.classList.add("hidden");
+      }
+    }
+
+    paymentSelect.addEventListener("change", toggleBankBox);
+
     function openOrderModal(docId) {
       const item = products.find((p) => p.docId === docId);
       if (!item) return;
@@ -895,6 +879,8 @@
       document.getElementById("orderItemUnitPrice").textContent = `Unit Price: ${formatLKR(item.price)}`;
       document.getElementById("orderItemIdText").textContent = `Product Code / ID: ${item.id}`;
       document.getElementById("orderQty").value = 1;
+      paymentSelect.value = "Bank Deposit";
+      toggleBankBox();
       updateOrderTotal();
 
       const modal = document.getElementById("orderModal");
@@ -913,7 +899,9 @@
     function updateOrderTotal() {
       if (!selectedProduct) return;
       const qty = Math.max(1, parseInt(document.getElementById("orderQty").value || "1", 10));
-      const total = qty * Number(selectedProduct.price || 0);
+      const subtotal = qty * Number(selectedProduct.price || 0);
+      const total = subtotal + DELIVERY_FEE;
+      document.getElementById("orderSubtotalText").textContent = formatLKR(subtotal);
       document.getElementById("orderTotalPrice").textContent = formatLKR(total);
     }
 
@@ -926,8 +914,10 @@
 
       const qty = Math.max(1, parseInt(document.getElementById("orderQty").value || "1", 10));
       const unitPrice = Number(selectedProduct.price || 0);
-      const totalPrice = qty * unitPrice;
+      const subtotal = qty * unitPrice;
+      const totalPrice = subtotal + DELIVERY_FEE;
 
+      const method = paymentSelect.value;
       const fullName = document.getElementById("customerFullName").value.trim();
       const contactNo = document.getElementById("customerContactNo").value.trim();
       const whatsappNo = document.getElementById("customerWhatsappNo").value.trim();
@@ -946,13 +936,26 @@
         `📦 *Item Name:* ${selectedProduct.name}`,
         `🔢 *Quantity:* ${qty}`,
         `🏷️ *Unit Price:* ${formatLKR(unitPrice)}`,
+        `📦 *Items Subtotal:* ${formatLKR(subtotal)}`,
+        `🚚 *Delivery Fee:* ${formatLKR(DELIVERY_FEE)}`,
         `💰 *Total Price:* ${formatLKR(totalPrice)}`,
+        `💳 *Payment Method:* ${method}`,
         "--------------------------------",
         `👤 *Full Name:* ${fullName}`,
         `📞 *Contact No:* ${contactNo}`,
         `💬 *WhatsApp No:* ${whatsappNo}`,
         `📍 *Address:* ${address}`
       ];
+
+      if (method === "Bank Deposit") {
+        lines.push(
+          "--------------------------------",
+          `🏦 *Bank:* ${BANK_DETAILS.bank}`,
+          `🏢 *Branch:* ${BANK_DETAILS.branch}`,
+          `🔢 *Account No:* ${BANK_DETAILS.accountNo}`,
+          `👤 *Account Name:* ${BANK_DETAILS.accountName}`
+        );
+      }
 
       const waUrl = `https://wa.me/${cleanSellerNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
       window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -1013,7 +1016,7 @@
 
       const name = document.getElementById("prodName").value.trim() || "New Store Item";
       const id = document.getElementById("prodId").value.trim() || "MTH-NEW";
-      const cat = document.getElementById("prodCategory").value.trim() || "Featured";
+      const cat = document.getElementById("prodCategory").value.trim() || "Fashion";
       const art = generateItemArtwork(name, id, cat, artSeedOffset);
       uploadedPhotoDataOrUrl = art;
       document.getElementById("prodPhotoPreview").src = art;
@@ -1031,7 +1034,7 @@
       document.getElementById("uploadStatusText").textContent = "New generated artwork applied.";
     });
 
-    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.72) {
+    function compressImageToDataUrl(file, maxWidth = 480, quality = 0.65) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read image file"));
@@ -1059,13 +1062,13 @@
       const previewEl = document.getElementById("prodPhotoPreview");
 
       if (!file) return;
-      statusEl.textContent = "Processing photo...";
+      statusEl.textContent = "Compressing photo for fast load...";
 
       try {
         const compressed = await compressImageToDataUrl(file);
         uploadedPhotoDataOrUrl = compressed;
         previewEl.src = compressed;
-        statusEl.textContent = "Uploaded photo ready.";
+        statusEl.textContent = "Photo ready.";
       } catch (err) {
         statusEl.textContent = `Upload issue: ${err.message}`;
       }
@@ -1086,10 +1089,10 @@
       artSeedOffset = 0;
       document.getElementById("addProductForm").reset();
       document.getElementById("adminFormTitle").textContent = "Admin Panel — Add / Edit / Delete Items";
-      document.getElementById("saveProductBtn").textContent = "Save Item to Firestore";
+      document.getElementById("saveProductBtn").textContent = "Save Item";
       document.getElementById("cancelEditBtn").classList.add("hidden");
       refreshGeneratedPreviewIfNeeded();
-      document.getElementById("uploadStatusText").textContent = "No photo needed—generated item graphic is ready automatically.";
+      document.getElementById("uploadStatusText").textContent = "Fast compact thumbnail generated automatically if no photo is uploaded.";
     }
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetAdminForm);
@@ -1110,7 +1113,7 @@
       document.getElementById("prodPhotoUrl").value = /^https?:\/\//i.test(imgSrc) ? imgSrc : "";
       document.getElementById("prodPhotoPreview").src = imgSrc;
       document.getElementById("adminFormTitle").textContent = `Editing Item: ${item.id}`;
-      document.getElementById("saveProductBtn").textContent = "Update Item in Firestore";
+      document.getElementById("saveProductBtn").textContent = "Update Item";
       document.getElementById("cancelEditBtn").classList.remove("hidden");
     }
 
@@ -1149,13 +1152,13 @@
         }, { merge: true });
 
         resetAdminForm();
-        statusEl.textContent = "Saved to Firestore!";
+        statusEl.textContent = "Saved!";
       } catch (err) {
         console.error("Firestore save error:", err);
-        statusEl.textContent = `Firestore save error: ${err.message}`;
+        statusEl.textContent = `Save error: ${err.message}`;
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = editingDocId ? "Update Item in Firestore" : "Save Item to Firestore";
+        saveBtn.textContent = editingDocId ? "Update Item" : "Save Item";
       }
     });
 
@@ -1211,33 +1214,4 @@
           if (!target) return;
 
           if (target.isSample) {
-            products = products.filter((p) => p.docId !== docId);
-            if (!products.length) products = [...SAMPLE_ITEMS];
-            renderOrbitShowcase();
-            renderStore(getCurrentSearch(), false);
-            renderAdminItemsList();
-            return;
-          }
-
-          try {
-            await deleteDoc(doc(db, FIRESTORE_COLLECTION, docId));
-            if (editingDocId === docId) resetAdminForm();
-          } catch (err) {
-            console.error("Firestore delete error:", err);
-            alert("Failed to delete item from Firestore.");
-          }
-        });
-      });
-    }
-
-    function getCurrentSearch() {
-      const d = document.getElementById("searchInput")?.value || "";
-      const m = document.getElementById("searchInputMobile")?.value || "";
-      return d || m;
-    }
-
-    document.getElementById("searchInput").addEventListener("input", (e) => renderStore(e.target.value, false));
-    document.getElementById("searchInputMobile").addEventListener("input", (e) => renderStore(e.target.value, false));
-  </script>
-</body>
-</html>
+            products = products.filter((p) => p.docId !==
